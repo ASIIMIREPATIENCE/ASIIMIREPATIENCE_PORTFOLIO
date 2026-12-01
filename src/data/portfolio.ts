@@ -7,6 +7,8 @@ export type Project = {
   status: "In development" | "Prototype" | "Project";
   featured?: boolean;
   accent: "purple" | "cyan";
+  githubUrl?: string;
+  liveUrl?: string;
 };
 
 export const projects: Project[] = [
@@ -102,29 +104,72 @@ export const projects: Project[] = [
   },
 ];
 
-export const skills = [
+export type SkillGroup = {
+  title: string;
+  shortLabel: string;
+  note: string;
+  items: string[];
+};
+
+export const skills: SkillGroup[] = [
   {
-    title: "Programming",
-    items: ["JavaScript", "TypeScript", "Python"],
+    title: "Languages & Web",
+    shortLabel: "Core",
+    note: "Programming and web fundamentals",
+    items: ["JavaScript", "TypeScript", "Python", "HTML", "CSS"],
   },
   {
     title: "Frontend",
-    items: ["React", "Next.js", "Tailwind CSS"],
+    shortLabel: "Interface",
+    note: "Responsive application interfaces",
+    items: ["React", "Next.js", "Vite", "Tailwind CSS", "React Router", "JSX"],
   },
   {
     title: "Backend",
-    items: ["Node.js", "API development", "Backend application development"],
+    shortLabel: "Server",
+    note: "APIs and application services",
+    items: ["Node.js", "NestJS", "REST APIs"],
   },
   {
-    title: "Databases",
-    items: ["PostgreSQL", "MongoDB"],
+    title: "Data",
+    shortLabel: "Data",
+    note: "Database and caching technologies",
+    items: ["PostgreSQL", "MongoDB", "Prisma ORM", "Redis"],
   },
   {
-    title: "Tools",
-    items: ["Git", "GitHub"],
+    title: "Design",
+    shortLabel: "Design",
+    note: "Interface and collaborative prototyping",
+    items: ["Figma", "FigJam"],
   },
   {
-    title: "IoT",
+    title: "Developer Tools",
+    shortLabel: "Tools",
+    note: "Version control and development workflow",
+    items: ["Git", "GitHub", "npm", "ESLint", "Visual Studio Code", "SSH / SSH keys"],
+  },
+  {
+    title: "Deployment",
+    shortLabel: "Deploy",
+    note: "Application delivery and infrastructure",
+    items: ["Vercel", "Render", "Docker", "DigitalOcean", "GitHub Actions", "CI/CD"],
+  },
+  {
+    title: "Security & Architecture",
+    shortLabel: "Secure",
+    note: "Security concepts and application architecture",
+    items: ["JWT", "OAuth 2.0", "Role-Based Access Control (RBAC)", "Multi-Factor Authentication (MFA)", "Secure session management"],
+  },
+  {
+    title: "IoT & Embedded",
+    shortLabel: "Hardware",
+    note: "Sensor-based prototyping",
     items: ["Arduino", "Embedded programming", "Sensor-based systems", "Hardware/software integration"],
+  },
+  {
+    title: "Environments",
+    shortLabel: "Systems",
+    note: "Operating systems and terminals",
+    items: ["Linux / Ubuntu", "Windows", "Windows PowerShell", "MSYS2 UCRT64"],
   },
 ];

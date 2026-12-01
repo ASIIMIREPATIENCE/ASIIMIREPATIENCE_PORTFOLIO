@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, MotionConfig, type Variants } from "framer-motion";
 import Lenis from "lenis";
 import gsap from "gsap";
 import {
@@ -44,17 +44,95 @@ const reveal = {
   transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const },
 };
 
+const repeatViewport = { once: false, amount: 0.18 };
+
+const staggeredList = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12 } },
+};
+
+const skillsHeadingReveal = {
+  hidden: { opacity: 0, x: -48 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
+const experienceHeadingReveal = {
+  hidden: { opacity: 0, x: 48 },
+  visible: { opacity: 1, x: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
+const projectsHeadingReveal = {
+  hidden: { opacity: 0, y: 48, scale: 0.9 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
+const approachHeadingReveal = {
+  hidden: { opacity: 0, y: 24, rotateX: -16 },
+  visible: { opacity: 1, y: 0, rotateX: 0, transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] as const } },
+};
+
+const skillTabReveal = {
+  hidden: { opacity: 0, y: -28, scale: 0.88 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring" as const, stiffness: 190, damping: 16 } },
+};
+
+const skillChipReveal = {
+  hidden: { opacity: 0, scale: 0.62, rotate: -8, y: 12 },
+  visible: { opacity: 1, scale: 1, rotate: 0, y: 0, transition: { type: "spring" as const, stiffness: 260, damping: 14 } },
+};
+
+const timelineColumnReveal = {
+  hidden: { opacity: 0, y: 28, scale: 0.96 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.45, staggerChildren: 0.16, delayChildren: 0.08 } },
+};
+
+const experienceItemReveal = {
+  hidden: { opacity: 0, x: -64, y: 10 },
+  visible: { opacity: 1, x: 0, y: 0, transition: { type: "spring" as const, stiffness: 120, damping: 15 } },
+};
+
+const educationItemReveal = {
+  hidden: { opacity: 0, x: 64, y: 10 },
+  visible: { opacity: 1, x: 0, y: 0, transition: { type: "spring" as const, stiffness: 120, damping: 15 } },
+};
+
+const projectGridReveal = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.14, delayChildren: 0.08 } },
+};
+
+const projectReveal = {
+  hidden: { opacity: 0, y: 72, scale: 0.84, rotateX: 12 },
+  visible: { opacity: 1, y: 0, scale: 1, rotateX: 0, transition: { type: "spring" as const, stiffness: 90, damping: 16 } },
+};
+
+const approachGridReveal = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { staggerChildren: 0.13, delayChildren: 0.08 } },
+};
+
+const approachReveal = {
+  hidden: { opacity: 0, y: 36, scale: 0.72, rotate: -5 },
+  visible: { opacity: 1, y: 0, scale: 1, rotate: 0, transition: { type: "spring" as const, stiffness: 170, damping: 15 } },
+};
+
 function SectionHeading({
   eyebrow,
   title,
   index,
+  animation,
 }: {
   eyebrow: string;
   title: string;
   index: string;
+  animation?: Variants;
 }) {
+  const headingMotion = animation
+    ? { initial: "hidden", whileInView: "visible", viewport: repeatViewport, variants: animation }
+    : reveal;
+
   return (
-    <motion.div {...reveal} className="section-heading">
+    <motion.div {...headingMotion} className="section-heading">
       <div className="section-kicker">
         <span>{index}</span>
         <span>{eyebrow}</span>
@@ -68,6 +146,7 @@ export default function Portfolio() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [selectedSkill, setSelectedSkill] = useState("Languages & Web");
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -131,7 +210,7 @@ export default function Portfolio() {
   };
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <header className="site-header">
         <nav className="nav-shell" aria-label="Primary navigation">
           <button className="brand" onClick={() => scrollTo("home")} aria-label="Go to home">
@@ -139,14 +218,17 @@ export default function Portfolio() {
           </button>
 
           <div className="nav-links desktop-nav">
-            {navItems.map(([label, id]) => (
-              <button
+            {navItems.map(([label, id], index) => (
+              <motion.button
                 key={id}
                 className={activeSection === id ? "active" : ""}
                 onClick={() => scrollTo(id)}
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: index * 0.05 }}
               >
                 {label}
-              </button>
+              </motion.button>
             ))}
           </div>
 
@@ -175,10 +257,16 @@ export default function Portfolio() {
               exit={{ opacity: 0, y: -12 }}
             >
               {navItems.map(([label, id], index) => (
-                <button key={id} onClick={() => scrollTo(id)}>
+                <motion.button
+                  key={id}
+                  onClick={() => scrollTo(id)}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.25, delay: index * 0.055 }}
+                >
                   <span>0{index + 1}</span>
                   {label}
-                </button>
+                </motion.button>
               ))}
               <a href={emailUrl}>Email Patience <ArrowUpRight size={16} /></a>
             </motion.div>
@@ -204,8 +292,8 @@ export default function Portfolio() {
                 I build <span>digital experiences.</span>
               </h1>
               <p className="hero-description">
-                Software Developer crafting practical digital solutions through web technologies,
-                backend development, and creative problem-solving.
+                Software Developer building across frontend and backend systems, databases,
+                APIs, deployment, and practical IoT solutions.
               </p>
               <div className="hero-actions">
                 <button className="primary-button" onClick={() => scrollTo("projects")}>
@@ -267,6 +355,12 @@ export default function Portfolio() {
                 From web applications and e-commerce systems to IoT prototypes, I&apos;m motivated
                 by technology that can address real needs in everyday life.
               </p>
+              <p>
+                I have hands-on exposure to NestJS and Prisma, have worked with Docker, and
+                deploy projects with Vercel and Render. My security and architecture experience
+                includes selected areas such as JWT and session management, rather than every
+                technology in my broader toolkit.
+              </p>
               <div className="location-line">
                 <MapPin size={17} />
                 <span>Based in Kampala, Uganda</span>
@@ -276,77 +370,156 @@ export default function Portfolio() {
         </section>
 
         <section id="skills" className="section-shell section-space">
-          <SectionHeading index="02" eyebrow="Capabilities" title="Tools across the stack." />
-          <div className="skills-grid">
-            {skills.map((group, index) => (
-              <motion.article
-                {...reveal}
-                transition={{ ...reveal.transition, delay: index * 0.05 }}
-                className="skill-card"
-                key={group.title}
-              >
-                <div className="skill-number">0{index + 1}</div>
-                <h3>{group.title}</h3>
-                <div className="skill-items">
-                  {group.items.map((item) => (
-                    <span key={item}>{item}</span>
-                  ))}
-                </div>
-              </motion.article>
-            ))}
+          <SectionHeading
+            index="02"
+            eyebrow="Capabilities"
+            title="Tools across the stack."
+            animation={skillsHeadingReveal}
+          />
+          <div className="skills-explorer">
+            <motion.div
+              className="skill-tabs"
+              role="tablist"
+              aria-label="Skill categories"
+              variants={staggeredList}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, amount: 0.4 }}
+            >
+              {skills.map((group, index) => (
+                <motion.button
+                  key={group.title}
+                  role="tab"
+                  aria-selected={selectedSkill === group.title}
+                  className={selectedSkill === group.title ? "active" : ""}
+                  onClick={() => setSelectedSkill(group.title)}
+                  variants={skillTabReveal}
+                >
+                  <span>0{index + 1}</span>
+                  {group.shortLabel}
+                  {selectedSkill === group.title && (
+                    <motion.span
+                      layoutId="active-skill-tab"
+                      className="skill-tab-highlight"
+                      aria-hidden="true"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                    />
+                  )}
+                </motion.button>
+              ))}
+            </motion.div>
+            <AnimatePresence mode="wait">
+              {skills
+                .filter((group) => group.title === selectedSkill)
+                .map((group) => (
+                  <motion.article
+                    key={group.title}
+                    className="skill-panel"
+                    initial={{ opacity: 0, y: 28, scale: 0.94 }}
+                    exit={{ opacity: 0, y: -18, scale: 0.96 }}
+                    transition={{ type: "spring", stiffness: 160, damping: 18 }}
+                    whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                    viewport={{ once: false, amount: 0.35 }}
+                  >
+                    <div>
+                      <span className="skill-panel-label">{group.note}</span>
+                      <h3>{group.title}</h3>
+                    </div>
+                    <motion.div
+                      className="skill-items"
+                      variants={staggeredList}
+                      initial="hidden"
+                      whileInView="visible"
+                      viewport={{ once: false, amount: 0.6 }}
+                    >
+                      {group.items.map((item) => (
+                        <motion.span key={item} variants={skillChipReveal}>{item}</motion.span>
+                      ))}
+                    </motion.div>
+                  </motion.article>
+                ))}
+            </AnimatePresence>
           </div>
         </section>
 
         <section id="experience" className="section-shell section-space">
-          <SectionHeading index="03" eyebrow="Journey" title="Learning in practice." />
+          <SectionHeading
+            index="03"
+            eyebrow="Journey"
+            title="Learning in practice."
+            animation={experienceHeadingReveal}
+          />
           <div className="timeline-grid">
-            <motion.div {...reveal} className="timeline-column">
+            <motion.div
+              className="timeline-column"
+              variants={timelineColumnReveal}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, amount: 0.15 }}
+            >
               <div className="timeline-label"><BriefcaseBusiness size={18} /> Experience & training</div>
-              <article className="timeline-item">
+              <motion.article variants={experienceItemReveal} className="timeline-item">
                 <div className="timeline-date">2026 — Present</div>
                 <h3>Software Engineering Apprentice</h3>
                 <p>Refactory Academy</p>
-              </article>
-              <article className="timeline-item">
+              </motion.article>
+              <motion.article variants={experienceItemReveal} className="timeline-item">
                 <div className="timeline-date">2025</div>
                 <h3>ICT Industrial Training</h3>
                 <p>New Vision</p>
-              </article>
+              </motion.article>
             </motion.div>
 
-            <motion.div {...reveal} className="timeline-column">
+            <motion.div
+              className="timeline-column"
+              variants={timelineColumnReveal}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: false, amount: 0.15 }}
+            >
               <div className="timeline-label"><GraduationCap size={18} /> Education</div>
-              <article className="timeline-item">
+              <motion.article variants={educationItemReveal} className="timeline-item">
                 <div className="timeline-date">2026</div>
                 <h3>Certificate in Software Engineering</h3>
                 <p>Refactory Academy</p>
-              </article>
-              <article className="timeline-item">
+              </motion.article>
+              <motion.article variants={educationItemReveal} className="timeline-item">
                 <div className="timeline-date">Completed 2025</div>
                 <h3>Diploma in Information Technology for Business</h3>
                 <p>Uganda Institute of Information and Communications Technology</p>
-              </article>
-              <article className="timeline-item compact">
+              </motion.article>
+              <motion.article variants={educationItemReveal} className="timeline-item compact">
                 <div className="timeline-date">2022</div>
                 <h3>Uganda Advanced Certificate of Education</h3>
                 <p>Kibingo Girls Secondary School</p>
-              </article>
-              <article className="timeline-item compact">
+              </motion.article>
+              <motion.article variants={educationItemReveal} className="timeline-item compact">
                 <div className="timeline-date">2019</div>
                 <h3>Uganda Certificate of Education</h3>
                 <p>Bishop Ogez High School</p>
-              </article>
+              </motion.article>
             </motion.div>
           </div>
         </section>
 
         <section id="projects" className="section-shell section-space">
-          <SectionHeading index="04" eyebrow="Selected work" title="Ideas turned into software." />
-          <div className="projects-grid">
-            {projects.map((project, index) => (
+          <SectionHeading
+            index="04"
+            eyebrow="Selected work"
+            title="Ideas turned into software."
+            animation={projectsHeadingReveal}
+          />
+          <motion.div
+            className="projects-grid"
+            variants={projectGridReveal}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.12 }}
+          >
+            {projects.map((project) => (
               <motion.article
-                {...reveal}
-                transition={{ ...reveal.transition, delay: (index % 3) * 0.05 }}
+                variants={projectReveal}
+                whileHover={{ y: -8, scale: 1.02, rotateZ: -0.5 }}
                 className={`project-card ${project.featured ? "featured" : ""} ${project.accent}`}
                 key={project.name}
               >
@@ -378,36 +551,60 @@ export default function Portfolio() {
                     <h3>{project.name}</h3>
                     <p>{project.description}</p>
                     <div className="tag-list">
-                      {project.technologies.slice(0, 3).map((technology) => (
-                        <span key={technology}>{technology}</span>
+                      {project.technologies.slice(0, 3).map((technology, tagIndex) => (
+                        <motion.span
+                          key={technology}
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3, delay: 0.25 + tagIndex * 0.07 }}
+                        >
+                          {technology}
+                        </motion.span>
                       ))}
                     </div>
                   </div>
                 </button>
               </motion.article>
             ))}
-          </div>
+          </motion.div>
         </section>
 
         <section className="section-shell section-space development-section">
-          <SectionHeading index="05" eyebrow="What I do" title="Different areas. One problem-solving approach." />
-          <div className="approach-grid">
+          <SectionHeading
+            index="05"
+            eyebrow="What I do"
+            title="Different areas. One problem-solving approach."
+            animation={approachHeadingReveal}
+          />
+          <motion.div
+            className="approach-grid"
+            variants={approachGridReveal}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: false, amount: 0.12 }}
+          >
             {[
               [Code2, "Frontend Development", "Building clear, responsive interfaces for practical digital experiences."],
-              [ServerCog, "Backend Development", "Exploring application logic and server-side software."],
+              [ServerCog, "Backend & APIs", "Working with Node.js, NestJS, REST APIs and application services."],
               [Database, "Database-driven Apps", "Working with structured data and application data needs."],
               [Cpu, "IoT & Embedded", "Connecting sensors and hardware with software-based solutions."],
-            ].map(([Icon, title, copy], index) => {
+              [BriefcaseBusiness, "Deployment", "Deploying projects with Vercel and Render, with Docker for containerization."],
+              [GitBranch, "Architecture & Security", "Exploring secure sessions, JWT, authentication concepts and maintainable application structure."],
+            ].map(([Icon, title, copy]) => {
               const IconComponent = Icon as typeof Code2;
               return (
-                <motion.article {...reveal} transition={{ ...reveal.transition, delay: index * 0.05 }} key={title as string}>
+                <motion.article
+                  variants={approachReveal}
+                  whileHover={{ y: -8, rotateZ: 1.5 }}
+                  key={title as string}
+                >
                   <IconComponent size={24} />
                   <h3>{title as string}</h3>
                   <p>{copy as string}</p>
                 </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         </section>
 
         <section id="contact" className="contact-section section-space">
@@ -476,18 +673,40 @@ export default function Portfolio() {
               <h2 id="project-modal-title">{selectedProject.name}</h2>
               <p>{selectedProject.detail}</p>
               <div className="tag-list modal-tags">
-                {selectedProject.technologies.map((technology) => (
-                  <span key={technology}>{technology}</span>
+                {selectedProject.technologies.map((technology, index) => (
+                  <motion.span
+                    key={technology}
+                    initial={{ opacity: 0, scale: 0.82 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.25, delay: index * 0.05 }}
+                  >
+                    {technology}
+                  </motion.span>
                 ))}
               </div>
-              <div className="project-links-status">
-                <ExternalLink size={15} />
-                Live demo: Coming soon
-              </div>
+              {(selectedProject.liveUrl || selectedProject.githubUrl) ? (
+                <div className="modal-project-links">
+                  {selectedProject.liveUrl && (
+                    <a href={selectedProject.liveUrl} target="_blank" rel="noreferrer">
+                      <ExternalLink size={15} /> Live demo
+                    </a>
+                  )}
+                  {selectedProject.githubUrl && (
+                    <a href={selectedProject.githubUrl} target="_blank" rel="noreferrer">
+                      <GitBranch size={15} /> GitHub
+                    </a>
+                  )}
+                </div>
+              ) : (
+                <div className="project-links-status">
+                  <ExternalLink size={15} />
+                  Live demo and repository details not yet confirmed
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </MotionConfig>
   );
 }
