@@ -20,13 +20,33 @@ import {
   GraduationCap,
   MapPin,
   ExternalLink,
+  Moon,
+  Sun,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { projects, skills, type Project } from "@/data/portfolio";
 
 const githubUrl = "https://github.com/ASIIMIREPATIENCE";
 const linkedinUrl = "https://www.linkedin.com/in/patience-asiimire-9a3b3233a/";
 const emailUrl = "mailto:asiimirepatience296@gmail.com";
+type Theme = "dark" | "light";
+
+function getThemeSnapshot(): Theme {
+  return window.localStorage.getItem("portfolio-theme") === "light" ? "light" : "dark";
+}
+
+function getServerThemeSnapshot(): Theme {
+  return "dark";
+}
+
+function subscribeToTheme(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener("portfolio-theme-change", onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener("portfolio-theme-change", onChange);
+  };
+}
 
 const navItems = [
   ["Home", "home"],
@@ -147,6 +167,15 @@ export default function Portfolio() {
   const [activeSection, setActiveSection] = useState("home");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedSkill, setSelectedSkill] = useState("Languages & Web");
+  const theme = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeSnapshot,
+    getServerThemeSnapshot,
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -209,6 +238,13 @@ export default function Portfolio() {
     setMenuOpen(false);
   };
 
+  const toggleTheme = () => {
+    const nextTheme = theme === "dark" ? "light" : "dark";
+    window.localStorage.setItem("portfolio-theme", nextTheme);
+    document.documentElement.dataset.theme = nextTheme;
+    window.dispatchEvent(new Event("portfolio-theme-change"));
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <header className="site-header">
@@ -235,6 +271,15 @@ export default function Portfolio() {
           <a className="nav-contact" href={emailUrl}>
             Let&apos;s talk <ArrowUpRight size={15} />
           </a>
+
+          <button
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
 
           <button
             className="menu-button"
